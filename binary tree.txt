@@ -1,0 +1,78 @@
+// Definition for a binary tree node.
+class TreeNode {
+    int val;
+    TreeNode left;
+    TreeNode right;
+    TreeNode() {}
+    TreeNode(int val) { this.val = val; }
+    TreeNode(int val, TreeNode left, TreeNode right) {
+        this.val = val;
+        this.left = left;
+        this.right = right;
+    }
+}
+
+public class Codec {
+
+    // Serialize the tree to a single string
+    public String serialize(TreeNode root) {
+        StringBuilder sb = new StringBuilder();
+        serializeHelper(root, sb);
+        return sb.toString();
+    }
+
+    // Helper method for serialization (pre-order traversal)
+    private void serializeHelper(TreeNode node, StringBuilder sb) {
+        if (node == null) {
+            sb.append("null,");
+            return;
+        }
+        sb.append(node.val).append(",");
+        serializeHelper(node.left, sb);
+        serializeHelper(node.right, sb);
+    }
+
+    // Deserialize the string back to the tree
+    public TreeNode deserialize(String data) {
+        String[] nodes = data.split(",");
+        int[] index = {0};  // Use an array to maintain the index across recursive calls
+        return deserializeHelper(nodes, index);
+    }
+
+    // Helper method for deserialization (recursive)
+    private TreeNode deserializeHelper(String[] nodes, int[] index) {
+        if (index[0] >= nodes.length || nodes[index[0]].equals("null")) {
+            index[0]++;  // Skip the "null" value
+            return null;
+        }
+
+        // Create the current node
+        TreeNode node = new TreeNode(Integer.parseInt(nodes[index[0]++]));
+        
+        // Recursively build left and right subtrees
+        node.left = deserializeHelper(nodes, index);
+        node.right = deserializeHelper(nodes, index);
+        
+        return node;
+    }
+
+    // Example usage
+    public static void main(String[] args) {
+        Codec codec = new Codec();
+
+        // Create a binary tree: [1, 2, 3, null, null, 4, 5]
+        TreeNode root = new TreeNode(1);
+        root.left = new TreeNode(2);
+        root.right = new TreeNode(3);
+        root.right.left = new TreeNode(4);
+        root.right.right = new TreeNode(5);
+
+        // Serialize the tree to a string
+        String serialized = codec.serialize(root);
+        System.out.println("Serialized: " + serialized);
+
+        // Deserialize the string back to the tree
+        TreeNode deserialized = codec.deserialize(serialized);
+        System.out.println("Deserialized (serialized again for verification): " + codec.serialize(deserialized));
+    }
+}
